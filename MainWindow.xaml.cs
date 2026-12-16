@@ -25,6 +25,7 @@ namespace TaskTrackerApp
 
         private TaskItem? _selectedTask;
         private bool _isUpdatingFilters = false;
+        private bool _isUpdatingDetailStatus = false;
 
         public MainWindow()
         {
@@ -305,7 +306,20 @@ namespace TaskTrackerApp
             DetailCategoryText.Text = task.Category;
             DetailYearMonthText.Text = $"{task.Year} • {task.Month}";
             DetailDateAddedText.Text = task.DateAdded;
-            DetailStatusText.Text = task.Status;
+
+            _isUpdatingDetailStatus = true;
+            int statusIdx = -1;
+            for (int i = 0; i < DetailStatusCombo.Items.Count; i++)
+            {
+                if (DetailStatusCombo.Items[i] is ComboBoxItem item &&
+                    string.Equals(item.Content?.ToString(), task.Status, StringComparison.OrdinalIgnoreCase))
+                {
+                    statusIdx = i;
+                    break;
+                }
+            }
+            DetailStatusCombo.SelectedIndex = statusIdx >= 0 ? statusIdx : 0;
+            _isUpdatingDetailStatus = false;
 
             // Country
             if (!string.IsNullOrEmpty(task.Country))
@@ -353,6 +367,20 @@ namespace TaskTrackerApp
             if (_selectedTask != null && !string.IsNullOrWhiteSpace(_selectedTask.TaskLink))
             {
                 _service.OpenUrl(_selectedTask.TaskLink);
+            }
+        }
+
+        private void DetailStatusCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isUpdatingDetailStatus || _selectedTask == null) return;
+
+            if (DetailStatusCombo.SelectedItem is ComboBoxItem item &&
+                item.Content?.ToString() is string newStatus &&
+                !string.Equals(_selectedTask.Status, newStatus, StringComparison.Ordinal))
+            {
+                _selectedTask.Status = newStatus;
+                _service.SaveTasks(_tasks);
+                SyncExcelSilently();
             }
         }
 

@@ -412,9 +412,16 @@
                                         <TextBlock x:Name="DetailCountryText" Text="DE" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource CountryBadgeTextBrush}" />
                                     </Border>
 
-                                    <Border Background="{DynamicResource StatusCompletedBgBrush}" BorderBrush="{DynamicResource StatusCompletedBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,0">
-                                        <TextBlock x:Name="DetailStatusText" Text="Completed" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource StatusCompletedTextBrush}" />
-                                    </Border>
+                                    <ComboBox x:Name="DetailStatusCombo"
+                                              Width="125" Height="26" FontSize="11.5" FontWeight="SemiBold"
+                                              Margin="0,0,8,0"
+                                              SelectionChanged="DetailStatusCombo_SelectionChanged"
+                                              ToolTip="Quickly change task status / progress">
+                                        <ComboBoxItem Content="Completed" />
+                                        <ComboBoxItem Content="In Progress" />
+                                        <ComboBoxItem Content="Pending" />
+                                        <ComboBoxItem Content="Reference" />
+                                    </ComboBox>
 
                                     <Button x:Name="DetailOpenLinkBtn" Style="{DynamicResource PrimaryButtonStyle}" Padding="8,3" FontSize="11" Click="OpenDetailLink_Click" ToolTip="Open task link in browser" Visibility="Collapsed">
                                         <TextBlock Text="🔗 Open Link" FontSize="11" FontWeight="SemiBold" Foreground="White" />
