@@ -1,0 +1,16 @@
+# Build & IDE outputs
+bin/
+obj/
+publish/
+publish_selfcontained/
+.vs/
+*.user
+
+# Installer payload & release binaries (upload these to GitHub Releases instead)
+Installer/TaskTrackerPayload.zip
+*.exe
+*.zip
+
+# Personal task database & local settings (keep private)
+Data/tasks_data.json
+Data/settings.json

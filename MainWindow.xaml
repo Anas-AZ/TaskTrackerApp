@@ -1,0 +1,631 @@
+﻿<Window x:Class="TaskTrackerApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tasks Tracker - Worked Tasks &amp; File Manager"
+        Icon="app.ico"
+        Height="820" Width="1320"
+        MinHeight="650" MinWidth="1050"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource AppFont}"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /> <!-- Top Header & Navigation -->
+            <RowDefinition Height="*" />    <!-- Main Split View -->
+            <RowDefinition Height="Auto" /> <!-- Status Bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ================= TOP HEADER BAR ================= -->
+        <Border Grid.Row="0" Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="18,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Row 1: Brand, KPI Stats, and Action Buttons -->
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Brand Title -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="📋" FontSize="22" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Tasks Tracker" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource BadgeBgBrush}" CornerRadius="12" Padding="8,3" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TotalTasksBadge" Text="79 Tasks" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BadgeTextBrush}" />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Quick KPI Badges -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,4" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📅 2026: " FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="Count2026Text" Text="47" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,4">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📂 Linked Folders: " FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="LinkedFoldersText" Text="60" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Actions: Theme, Sync Excel, New Task -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Theme Switcher -->
+                        <Button x:Name="ThemeToggleButton" Style="{DynamicResource SecondaryButtonStyle}" Click="ThemeToggleButton_Click" ToolTip="Toggle Dark / Light Theme" Margin="0,0,8,0">
+                            <TextBlock x:Name="ThemeIconText" Text="🌙" FontSize="13" />
+                        </Button>
+
+                        <!-- Sync Excel -->
+                        <Button x:Name="SyncExcelButton" Style="{DynamicResource SuccessButtonStyle}" Click="SyncExcelButton_Click" ToolTip="Synchronize all tasks to the structured Excel sheet" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📊 " FontSize="12" />
+                                <TextBlock Text="Sync Excel" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Settings -->
+                        <Button Style="{DynamicResource SecondaryButtonStyle}" Click="SettingsButton_Click" ToolTip="Configure Task Files storage &amp; Excel path" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⚙️ " FontSize="12" />
+                                <TextBlock Text="Settings" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Open Root Folder -->
+                        <Button Style="{DynamicResource SecondaryButtonStyle}" Click="OpenRootFolder_Click" ToolTip="Open 'Task Files' root folder in Explorer" Margin="0,0,8,0">
+                            <TextBlock Text="📁 Task Files Root" FontSize="12" />
+                        </Button>
+
+                        <!-- New Task -->
+                        <Button Style="{DynamicResource PrimaryButtonStyle}" Click="NewTaskButton_Click" ToolTip="Add a new task and create folder">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="➕ " FontSize="12" />
+                                <TextBlock Text="New Task" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 2: Search and Filter Controls -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2.2*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="1.4*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Search Input -->
+                    <Border Grid.Column="0" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="🔍" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox x:Name="SearchBox" Grid.Column="1" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" />
+                            <TextBlock Grid.Column="1" Text="Search Task ID, title, country, notes, files..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Button x:Name="ClearSearchBtn" Grid.Column="2" Content="✕" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Background="Transparent" BorderThickness="0" Cursor="Hand" Visibility="Collapsed" Click="ClearSearchBtn_Click" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Year Filter -->
+                    <ComboBox x:Name="YearFilterCombo" Grid.Column="2" SelectionChanged="FilterChanged" />
+
+                    <!-- Month Filter -->
+                    <ComboBox x:Name="MonthFilterCombo" Grid.Column="4" SelectionChanged="FilterChanged" />
+
+                    <!-- Category Filter -->
+                    <ComboBox x:Name="CategoryFilterCombo" Grid.Column="6" SelectionChanged="FilterChanged" />
+
+                    <!-- Reset Filters Button -->
+                    <Button Grid.Column="8" Content="Reset Filters" Style="{DynamicResource SecondaryButtonStyle}" Click="ResetFilters_Click" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ================= MAIN WORKSPACE (SPLIT VIEW) ================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.3*" MinWidth="450" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="1*" MinWidth="380" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANE: TASKS DATAGRID -->
+            <Border Grid.Column="0" Background="{DynamicResource WindowBgBrush}">
+                <DataGrid x:Name="TasksDataGrid"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          GridLinesVisibility="None"
+                          HeadersVisibility="Column"
+                          RowHeight="42"
+                          Background="{DynamicResource WindowBgBrush}"
+                          RowBackground="{DynamicResource WindowBgBrush}"
+                          AlternatingRowBackground="{DynamicResource DataGridRowAltBrush}"
+                          BorderThickness="0"
+                          FontSize="12"
+                          Foreground="{DynamicResource TextPrimaryBrush}"
+                          SelectionChanged="TasksDataGrid_SelectionChanged"
+                          MouseDoubleClick="TasksDataGrid_MouseDoubleClick">
+
+                    <DataGrid.Resources>
+                        <!-- Override System Selection Brushes to prevent Windows white highlight rectangles -->
+                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#1D4ED8" />
+                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#1E3A8A" />
+                        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#FFFFFF" />
+
+                        <!-- DataGrid Column Header -->
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="FontSize" Value="11" />
+                            <Setter Property="Padding" Value="10,8" />
+                            <Setter Property="BorderThickness" Value="0,0,0,1" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                        </Style>
+
+                        <!-- DataGrid Row Style (Continuous single bottom border across all columns) -->
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Height" Value="42" />
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            <Setter Property="BorderThickness" Value="0,0,0,1" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#1D4ED8" />
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#1E293B" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+
+                        <!-- DataGrid Cell Style (Full row height stretch to ensure perfect line alignment) -->
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Padding" Value="8,0" />
+                            <Setter Property="VerticalAlignment" Value="Stretch" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridCell">
+                                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#1D4ED8" />
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+
+                        <!-- Default TextBlock within DataGrid -->
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Style>
+                    </DataGrid.Resources>
+
+                    <DataGrid.Columns>
+                        <!-- Task ID -->
+                        <DataGridTemplateColumn Header="Task ID" Width="105" SortMemberPath="TaskId">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource BadgeBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding TaskId}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Country -->
+                        <DataGridTemplateColumn Header="Country" Width="65" SortMemberPath="Country">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource CountryBadgeBgBrush}" BorderBrush="{DynamicResource CountryBadgeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Country}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Country}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Country}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource CountryBadgeTextBrush}" HorizontalAlignment="Center" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Month -->
+                        <DataGridTemplateColumn Header="Month" Width="75" SortMemberPath="Month">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Month}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Category -->
+                        <DataGridTemplateColumn Header="Category" Width="135" SortMemberPath="Category">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource BadgeBgBrush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Category}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource BadgeTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Title -->
+                        <DataGridTemplateColumn Header="Task Title / Description" Width="*" SortMemberPath="Title">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="Normal" FontSize="12.5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Files -->
+                        <DataGridTemplateColumn Header="Files" Width="75" SortMemberPath="FileCount">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Text="📁 " FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{Binding FileCount}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Link -->
+                        <DataGridTemplateColumn Header="Link" Width="55" SortMemberPath="HasTaskLink">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="🔗"
+                                            Tag="{Binding TaskLink}"
+                                            Click="OpenTaskLinkCell_Click"
+                                            ToolTip="{Binding TaskLink}"
+                                            Padding="6,2"
+                                            FontSize="11"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasTaskLink}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Status -->
+                        <DataGridTemplateColumn Header="Status" Width="95" SortMemberPath="Status">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="10" Padding="8,3" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{DynamicResource StatusCompletedBgBrush}" BorderBrush="{DynamicResource StatusCompletedBorderBrush}" BorderThickness="1">
+                                        <TextBlock Text="{Binding Status}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource StatusCompletedTextBrush}" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- SPLITTER -->
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="{DynamicResource BorderBrush}" Cursor="SizeWE" />
+
+            <!-- RIGHT PANE: TASK DETAILS & FOLDER EXPLORER -->
+            <Border Grid.Column="2" Background="{DynamicResource SidebarBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0" Padding="18">
+                <!-- If No Task Selected -->
+                <Grid>
+                    <TextBlock x:Name="NoTaskSelectedText"
+                               Text="Select a task from the list to view details, inspect its folder files, or manage files."
+                               FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextAlignment="Center"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="40" />
+
+                    <!-- Task Detail View -->
+                    <Grid x:Name="TaskDetailPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" /> <!-- Task Header -->
+                            <RowDefinition Height="Auto" /> <!-- Metadata & Notes -->
+                            <RowDefinition Height="*" />    <!-- Folder & Files Card -->
+                            <RowDefinition Height="Auto" /> <!-- Actions Footer -->
+                        </Grid.RowDefinitions>
+
+                        <!-- Task Header -->
+                        <Border Grid.Row="0" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Top badge row -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Border Background="{DynamicResource AccentBrush}" CornerRadius="4" Padding="8,3" Margin="0,0,8,0">
+                                        <TextBlock x:Name="DetailTaskIdText" Text="EU-18178" FontWeight="Bold" FontSize="14" Foreground="White" />
+                                    </Border>
+
+                                    <Border x:Name="DetailCountryBadge" Background="{DynamicResource CountryBadgeBgBrush}" BorderBrush="{DynamicResource CountryBadgeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,0">
+                                        <TextBlock x:Name="DetailCountryText" Text="DE" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource CountryBadgeTextBrush}" />
+                                    </Border>
+
+                                    <Border Background="{DynamicResource StatusCompletedBgBrush}" BorderBrush="{DynamicResource StatusCompletedBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,0,8,0">
+                                        <TextBlock x:Name="DetailStatusText" Text="Completed" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource StatusCompletedTextBrush}" />
+                                    </Border>
+
+                                    <Button x:Name="DetailOpenLinkBtn" Style="{DynamicResource PrimaryButtonStyle}" Padding="8,3" FontSize="11" Click="OpenDetailLink_Click" ToolTip="Open task link in browser" Visibility="Collapsed">
+                                        <TextBlock Text="🔗 Open Link" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- Title -->
+                                <TextBlock Grid.Row="1" x:Name="DetailTitleText" Text="Task Title" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="20" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Metadata & Notes -->
+                        <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Metadata Columns -->
+                                <Grid Grid.Row="0" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Category" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="DetailCategoryText" Text="Conversion Action" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Year / Month" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="DetailYearMonthText" Text="2026 • Jan 26" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Date Added" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="DetailDateAddedText" Text="2026-01-15" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Notes -->
+                                <StackPanel Grid.Row="1" x:Name="DetailNotesPanel">
+                                    <TextBlock Text="Notes / Remarks" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock x:Name="DetailNotesText" Text="Some notes" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </StackPanel>
+
+                                <!-- Task Link -->
+                                <StackPanel Grid.Row="2" x:Name="DetailLinkPanel" Margin="0,8,0,0" Visibility="Collapsed">
+                                    <TextBlock Text="Task Link" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Grid Margin="0,2,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="DetailTaskLinkText" Grid.Column="0" IsReadOnly="True" Height="24" FontSize="11.5" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource AccentBrush}" Padding="0" Cursor="IBeam" VerticalContentAlignment="Center" />
+                                        <Button Grid.Column="1" Content="Open ↗" Style="{DynamicResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Click="OpenDetailLink_Click" Margin="8,0,0,0" ToolTip="Open task link in browser" />
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- FOLDER & FILES SECTION -->
+                        <Border Grid.Row="2" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" /> <!-- Header & Path -->
+                                    <RowDefinition Height="Auto" /> <!-- Actions toolbar -->
+                                    <RowDefinition Height="*" />    <!-- Files ListView -->
+                                </Grid.RowDefinitions>
+
+                                <!-- Header & Path -->
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="📂 Task Folder Files" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <Border x:Name="FolderStatusBadge" Background="#064E3B" CornerRadius="4" Padding="6,2" Margin="10,0,0,0">
+                                            <TextBlock x:Name="FolderStatusText" Text="✓ Folder Exists (3 files)" FontSize="10" FontWeight="SemiBold" Foreground="#34D399" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- Folder Path -->
+                                    <TextBox Grid.Row="1" x:Name="DetailFolderPathBox" IsReadOnly="True" FontSize="11" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" Padding="0" Cursor="IBeam" />
+                                </Grid>
+
+                                <!-- Actions Bar -->
+                                <Border Grid.Row="1" Margin="0,0,0,10">
+                                    <WrapPanel Orientation="Horizontal">
+                                        <!-- Open in Explorer -->
+                                        <Button x:Name="OpenFolderBtn" Style="{DynamicResource SecondaryButtonStyle}" Click="OpenFolderBtn_Click" Margin="0,0,6,4" ToolTip="Open this folder in Windows Explorer">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="📂 " FontSize="11" />
+                                                <TextBlock Text="Open in Explorer" FontSize="11" />
+                                            </StackPanel>
+                                        </Button>
+
+                                        <!-- Create Folder (if missing) -->
+                                        <Button x:Name="CreateFolderBtn" Style="{DynamicResource PrimaryButtonStyle}" Click="CreateFolderBtn_Click" Margin="0,0,6,4" Visibility="Collapsed" ToolTip="Create folder now">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="📁 " FontSize="11" />
+                                                <TextBlock Text="Create Folder" FontSize="11" />
+                                            </StackPanel>
+                                        </Button>
+
+                                        <!-- Add Files -->
+                                        <Button x:Name="AddFilesBtn" Style="{DynamicResource SecondaryButtonStyle}" Click="AddFilesBtn_Click" Margin="0,0,6,4" ToolTip="Select files to copy into this task's folder">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="➕ " FontSize="11" />
+                                                <TextBlock Text="Add Files" FontSize="11" />
+                                            </StackPanel>
+                                        </Button>
+
+                                        <!-- Refresh Files -->
+                                        <Button Style="{DynamicResource SecondaryButtonStyle}" Click="RefreshFilesBtn_Click" Margin="0,0,6,4" ToolTip="Reload files list from folder">
+                                            <TextBlock Text="🔄 Refresh" FontSize="11" />
+                                        </Button>
+                                    </WrapPanel>
+                                </Border>
+
+                                <!-- Files ListView (with Drag & Drop support) -->
+                                <Border Grid.Row="2" Background="{DynamicResource WindowBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" AllowDrop="True" Drop="FilesListView_Drop" DragOver="FilesListView_DragOver">
+                                    <Grid>
+                                        <!-- Empty folder message -->
+                                        <TextBlock x:Name="EmptyFilesMessage"
+                                                   Text="No files in this folder yet. Click 'Add Files' or drag &amp; drop files here."
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   HorizontalAlignment="Center"
+                                                   TextWrapping="Wrap"
+                                                   Margin="20"
+                                                   Visibility="Collapsed" />
+
+                                        <!-- Files List -->
+                                        <ListView x:Name="FilesListView"
+                                                  Background="Transparent"
+                                                  BorderThickness="0"
+                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                  MouseDoubleClick="FilesListView_MouseDoubleClick">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Padding="8,6" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Cursor="Hand" Background="Transparent">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <!-- Icon -->
+                                                            <TextBlock Grid.Column="0" Text="{Binding IconDisplay}" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" />
+
+                                                            <!-- Name & Type -->
+                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                                                <TextBlock Text="{Binding TypeDescription}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                            </StackPanel>
+
+                                                            <!-- Size -->
+                                                            <TextBlock Grid.Column="2" Text="{Binding SizeFormatted}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="10,0" />
+
+                                                            <!-- Open Button -->
+                                                            <Button Grid.Column="3" Content="Open" Style="{DynamicResource SecondaryButtonStyle}" Padding="6,2" FontSize="10" Click="OpenFileItem_Click" Tag="{Binding FullPath}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Actions Footer -->
+                        <Border Grid.Row="3" Padding="0,14,0,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="✏️ Edit Task" Style="{DynamicResource SecondaryButtonStyle}" Click="EditTaskButton_Click" Margin="0,0,10,0" Width="110" />
+                                <Button Content="🗑️ Delete Task" Style="{DynamicResource SecondaryButtonStyle}" Click="DeleteTaskButton_Click" Width="110" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= STATUS BAR ================= -->
+        <Border Grid.Row="2" Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Status -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusFilterSummary" Text="Showing 79 of 79 tasks" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text=" • " FontSize="11" Foreground="{DynamicResource BorderBrush}" Margin="6,0" />
+                    <TextBlock x:Name="StatusFolderSummary" Text="Storage Root: Task Files" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+
+                <!-- Right Status -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusExcelSummary" Text="✓ Linked Sheet: Tasks Worked (Structured).xlsx" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

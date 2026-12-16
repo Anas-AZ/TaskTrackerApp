@@ -1,0 +1,123 @@
+<Window x:Class="TaskTrackerApp.Dialogs.TaskEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Task Details" Height="580" Width="550"
+        Icon="/app.ico"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource AppFont}"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        ResizeMode="NoResize">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /> <!-- Header -->
+            <RowDefinition Height="*" />    <!-- Form fields -->
+            <RowDefinition Height="Auto" /> <!-- Buttons -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock x:Name="DialogTitleText" Text="Add New Task" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="Enter task metadata and configure monthly folder storage" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- Form ScrollViewer -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16">
+            <StackPanel>
+                <!-- Task ID & Year/Month Row -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="1.2*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Task ID -->
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Task ID *" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBox x:Name="TaskIdBox" Text="" />
+                    </StackPanel>
+
+                    <!-- Year -->
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Year *" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="YearComboBox" IsEditable="True" SelectionChanged="YearComboBox_SelectionChanged" />
+                    </StackPanel>
+
+                    <!-- Month -->
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Month Folder *" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="MonthComboBox" IsEditable="True" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Title / Description -->
+                <StackPanel Margin="0,0,0,12">
+                    <TextBlock Text="Task Title / Description *" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <TextBox x:Name="TitleBox" Height="60" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" Padding="8,6" />
+                </StackPanel>
+
+                <!-- Country & Category Row -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="1.5*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Country / Region" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="CountryComboBox" IsEditable="True" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Category / Type" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="CategoryComboBox" IsEditable="True" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Status -->
+                <StackPanel Margin="0,0,0,12">
+                    <TextBlock Text="Status" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <ComboBox x:Name="StatusComboBox">
+                        <ComboBoxItem Content="Completed" IsSelected="True" />
+                        <ComboBoxItem Content="In Progress" />
+                        <ComboBoxItem Content="Pending" />
+                        <ComboBoxItem Content="Reference" />
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Task Link (Jira / URL) -->
+                <StackPanel Margin="0,0,0,12">
+                    <TextBlock Text="Task Link (Jira / URL)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <TextBox x:Name="TaskLinkBox" Text="" ToolTip="Optional Jira or external task URL (e.g. https://firstscreen.atlassian.net/browse/...)" />
+                </StackPanel>
+
+                <!-- Notes / Remarks -->
+                <StackPanel Margin="0,0,0,14">
+                    <TextBlock Text="Notes / Remarks" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <TextBox x:Name="NotesBox" Height="50" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" Padding="8,6" />
+                </StackPanel>
+
+                <!-- Auto Create Folder Checkbox -->
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,6">
+                    <StackPanel>
+                        <CheckBox x:Name="CreateFolderCheckBox" Content="Automatically create folder for this task" IsChecked="True" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="PlannedPathText" Text="Planned folder: Task Files\..." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="20,4,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer Buttons -->
+        <Border Grid.Row="2" Padding="0,12,0,0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{DynamicResource SecondaryButtonStyle}" Width="90" Click="CancelButton_Click" Margin="0,0,10,0" />
+                <Button Content="Save Task" Style="{DynamicResource PrimaryButtonStyle}" Width="110" Click="SaveButton_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

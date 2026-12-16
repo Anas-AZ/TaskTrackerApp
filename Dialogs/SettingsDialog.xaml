@@ -1,0 +1,95 @@
+<Window x:Class="TaskTrackerApp.Dialogs.SettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings - Tasks Tracker"
+        Height="500" Width="620"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource AppFont}"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="/app.ico"
+        ResizeMode="NoResize">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /> <!-- Header -->
+            <RowDefinition Height="*" />    <!-- Content -->
+            <RowDefinition Height="Auto" /> <!-- Footer -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="⚙️ Storage &amp; Application Settings" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="Configure task files root folder, linked spreadsheet, and database locations." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- Form Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16">
+            <StackPanel>
+                <!-- Task Files Root Section -->
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="📁 Task Files Root Storage Directory" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Root directory where monthly folders (e.g. 2026\Nov 26\&lt;TaskId&gt;) are scanned and created." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,10" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TaskFilesBox" Grid.Column="0" Height="34" VerticalContentAlignment="Center" />
+                            <Button Grid.Column="2" Content="Browse..." Style="{DynamicResource SecondaryButtonStyle}" Click="BrowseTaskFiles_Click" Padding="14,6" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="📂 Open Folder in Explorer" Style="{DynamicResource SecondaryButtonStyle}" Click="OpenTaskFiles_Click" FontSize="11" Padding="10,4" Margin="0,0,8,0" />
+                            <Button Content="Reset to Default" Style="{DynamicResource SecondaryButtonStyle}" Click="ResetTaskFiles_Click" FontSize="11" Padding="10,4" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Linked Excel Section -->
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="📊 Linked Structured Excel Workbook" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="The Excel file that automatically synchronizes with your tasks database." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,10" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ExcelPathBox" Grid.Column="0" Height="34" VerticalContentAlignment="Center" />
+                            <Button Grid.Column="2" Content="Browse..." Style="{DynamicResource SecondaryButtonStyle}" Click="BrowseExcel_Click" Padding="14,6" />
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="📊 Open Excel File" Style="{DynamicResource SecondaryButtonStyle}" Click="OpenExcel_Click" FontSize="11" Padding="10,4" Margin="0,0,8,0" />
+                            <Button Content="Reset Path" Style="{DynamicResource SecondaryButtonStyle}" Click="ResetExcel_Click" FontSize="11" Padding="10,4" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Database Diagnostics Section -->
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="💾 Internal Data Storage" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Location where tasks_data.json and app settings are persisted." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,8" />
+                        <TextBlock x:Name="DataDirText" Text="Path: ..." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <Button Content="📂 Open Data Directory" Style="{DynamicResource SecondaryButtonStyle}" Click="OpenDataDir_Click" FontSize="11" Padding="10,4" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer Buttons -->
+        <Border Grid.Row="2" Padding="0,14,0,0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{DynamicResource SecondaryButtonStyle}" Width="90" Click="CancelButton_Click" Margin="0,0,10,0" />
+                <Button Content="Save &amp; Apply" Style="{DynamicResource PrimaryButtonStyle}" Width="120" Click="SaveButton_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
