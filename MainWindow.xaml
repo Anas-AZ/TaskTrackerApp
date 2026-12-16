@@ -145,8 +145,11 @@
                     <!-- Category Filter -->
                     <ComboBox x:Name="CategoryFilterCombo" Grid.Column="6" SelectionChanged="FilterChanged" />
 
-                    <!-- Reset Filters Button -->
-                    <Button Grid.Column="8" Content="Reset Filters" Style="{DynamicResource SecondaryButtonStyle}" Click="ResetFilters_Click" />
+                    <!-- Quick Filter Buttons -->
+                    <StackPanel Grid.Column="8" Orientation="Horizontal">
+                        <Button Content="📅 Current Month" Style="{DynamicResource SecondaryButtonStyle}" Click="CurrentMonth_Click" ToolTip="Clear search &amp; jump back to current month tasks" Margin="0,0,8,0" />
+                        <Button Content="Reset Filters" Style="{DynamicResource SecondaryButtonStyle}" Click="ResetFilters_Click" ToolTip="Show all tasks across all years and months" />
+                    </StackPanel>
                 </Grid>
             </Grid>
         </Border>
