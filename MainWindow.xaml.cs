@@ -84,28 +84,13 @@ namespace TaskTrackerApp
             return $"{currentMonthShort} {yrSuffix}";
         }
 
-        private void SelectCurrentMonthInCombos()
+        private void SelectCurrentYearInCombo()
         {
-            string currentMonthTarget = GetCurrentMonthLabel(out string currentYear);
-
+            GetCurrentMonthLabel(out string currentYear);
             if (YearFilterCombo.ItemsSource is IList<string> years)
             {
                 int targetYearIndex = years.IndexOf(currentYear);
                 YearFilterCombo.SelectedIndex = targetYearIndex > 0 ? targetYearIndex : (years.Count > 1 ? 1 : 0);
-            }
-
-            if (MonthFilterCombo.ItemsSource is IList<string> months)
-            {
-                int targetMonthIndex = -1;
-                for (int i = 0; i < months.Count; i++)
-                {
-                    if (months[i].Equals(currentMonthTarget, StringComparison.OrdinalIgnoreCase))
-                    {
-                        targetMonthIndex = i;
-                        break;
-                    }
-                }
-                MonthFilterCombo.SelectedIndex = targetMonthIndex > 0 ? targetMonthIndex : (months.Count > 1 ? 1 : 0);
             }
         }
 
@@ -143,11 +128,55 @@ namespace TaskTrackerApp
             return (yearNum * 100) + monthNum;
         }
 
+        private void UpdateMonthFilterOptions(bool selectCurrentMonthIfAvailable = false)
+        {
+            string selectedYear = YearFilterCombo.SelectedItem?.ToString() ?? "All Years";
+            string currentMonthTarget = GetCurrentMonthLabel(out string currentYear);
+
+            IEnumerable<string> yearMonths = _tasks
+                .Where(t => selectedYear == "All Years" || string.Equals(t.Year, selectedYear, StringComparison.OrdinalIgnoreCase))
+                .Select(t => t.Month)
+                .Where(m => !string.IsNullOrWhiteSpace(m));
+
+            if (selectedYear == "All Years" || string.Equals(selectedYear, currentYear, StringComparison.OrdinalIgnoreCase))
+            {
+                yearMonths = yearMonths.Append(currentMonthTarget);
+            }
+
+            var monthsList = yearMonths
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(ParseMonthSortKey)
+                .ThenByDescending(m => m)
+                .ToList();
+
+            var months = new List<string> { "All Months" };
+            months.AddRange(monthsList);
+            MonthFilterCombo.ItemsSource = months;
+
+            if (selectCurrentMonthIfAvailable)
+            {
+                int targetMonthIndex = -1;
+                for (int i = 0; i < months.Count; i++)
+                {
+                    if (months[i].Equals(currentMonthTarget, StringComparison.OrdinalIgnoreCase))
+                    {
+                        targetMonthIndex = i;
+                        break;
+                    }
+                }
+                MonthFilterCombo.SelectedIndex = targetMonthIndex > 0 ? targetMonthIndex : (months.Count > 1 ? 1 : 0);
+            }
+            else
+            {
+                MonthFilterCombo.SelectedIndex = 0; // "All Months"
+            }
+        }
+
         private void InitFilterDropdowns()
         {
             _isUpdatingFilters = true;
 
-            string currentMonthTarget = GetCurrentMonthLabel(out string currentYear);
+            GetCurrentMonthLabel(out string currentYear);
 
             // Years (most recent on top)
             var yearsList = _tasks.Select(t => t.Year)
@@ -161,25 +190,16 @@ namespace TaskTrackerApp
             years.AddRange(yearsList);
             YearFilterCombo.ItemsSource = years;
 
-            // Months (most recent on top)
-            var monthsList = _tasks.Select(t => t.Month)
-                .Where(m => !string.IsNullOrWhiteSpace(m))
-                .Append(currentMonthTarget)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderByDescending(ParseMonthSortKey)
-                .ThenByDescending(m => m)
-                .ToList();
-            var months = new List<string> { "All Months" };
-            months.AddRange(monthsList);
-            MonthFilterCombo.ItemsSource = months;
+            SelectCurrentYearInCombo();
+
+            // Months filtered to the selected year (most recent on top)
+            UpdateMonthFilterOptions(selectCurrentMonthIfAvailable: true);
 
             // Categories
             var categories = new List<string> { "All Categories" };
             categories.AddRange(_tasks.Select(t => t.Category).Where(c => !string.IsNullOrEmpty(c)).Distinct().OrderBy(c => c));
             CategoryFilterCombo.ItemsSource = categories;
             CategoryFilterCombo.SelectedIndex = 0;
-
-            SelectCurrentMonthInCombos();
 
             _isUpdatingFilters = false;
             _tasksView.Refresh();
@@ -222,6 +242,14 @@ namespace TaskTrackerApp
         private void FilterChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_isUpdatingFilters) return;
+
+            if (sender == YearFilterCombo)
+            {
+                _isUpdatingFilters = true;
+                UpdateMonthFilterOptions(selectCurrentMonthIfAvailable: false);
+                _isUpdatingFilters = false;
+            }
+
             _tasksView.Refresh();
             UpdateKpis();
         }
@@ -243,7 +271,8 @@ namespace TaskTrackerApp
             _isUpdatingFilters = true;
             SearchBox.Text = string.Empty;
             CategoryFilterCombo.SelectedIndex = 0;
-            SelectCurrentMonthInCombos();
+            SelectCurrentYearInCombo();
+            UpdateMonthFilterOptions(selectCurrentMonthIfAvailable: true);
             _isUpdatingFilters = false;
             _tasksView.Refresh();
             UpdateKpis();
@@ -258,7 +287,7 @@ namespace TaskTrackerApp
             _isUpdatingFilters = true;
             SearchBox.Text = string.Empty;
             YearFilterCombo.SelectedIndex = 0;
-            MonthFilterCombo.SelectedIndex = 0;
+            UpdateMonthFilterOptions(selectCurrentMonthIfAvailable: false);
             CategoryFilterCombo.SelectedIndex = 0;
             _isUpdatingFilters = false;
             _tasksView.Refresh();
