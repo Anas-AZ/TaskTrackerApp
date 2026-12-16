@@ -8,6 +8,7 @@ publish_selfcontained/
 
 # Installer payload & release binaries (upload these to GitHub Releases instead)
 Installer/TaskTrackerPayload.zip
+Releases/
 *.exe
 *.zip
 
