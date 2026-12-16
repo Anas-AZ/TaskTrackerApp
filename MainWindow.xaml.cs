@@ -108,25 +108,68 @@ namespace TaskTrackerApp
             }
         }
 
+        private static int ParseMonthSortKey(string monthLabel)
+        {
+            if (string.IsNullOrWhiteSpace(monthLabel)) return 0;
+
+            var parts = monthLabel.Trim().Split(new[] { ' ', '-', '/' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) return 0;
+
+            string mPart = parts[0].Trim().ToLowerInvariant();
+            int monthNum = mPart switch
+            {
+                "jan" or "january" => 1,
+                "feb" or "february" => 2,
+                "mar" or "march" => 3,
+                "apr" or "april" => 4,
+                "may" => 5,
+                "jun" or "june" => 6,
+                "jul" or "july" => 7,
+                "aug" or "august" => 8,
+                "sep" or "sept" or "september" => 9,
+                "oct" or "october" => 10,
+                "nov" or "november" => 11,
+                "dec" or "december" => 12,
+                _ => 0
+            };
+
+            int yearNum = 0;
+            if (parts.Length >= 2 && int.TryParse(parts[parts.Length - 1], out int parsedYr))
+            {
+                yearNum = parsedYr < 100 ? 2000 + parsedYr : parsedYr;
+            }
+
+            return (yearNum * 100) + monthNum;
+        }
+
         private void InitFilterDropdowns()
         {
             _isUpdatingFilters = true;
 
-            string currentMonthTarget = GetCurrentMonthLabel(out _);
+            string currentMonthTarget = GetCurrentMonthLabel(out string currentYear);
 
-            // Years
+            // Years (most recent on top)
+            var yearsList = _tasks.Select(t => t.Year)
+                .Where(y => !string.IsNullOrWhiteSpace(y))
+                .Append(currentYear)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(y => int.TryParse(y, out int yr) ? yr : 0)
+                .ThenByDescending(y => y)
+                .ToList();
             var years = new List<string> { "All Years" };
-            years.AddRange(_tasks.Select(t => t.Year).Where(y => !string.IsNullOrEmpty(y)).Distinct().OrderByDescending(y => y));
+            years.AddRange(yearsList);
             YearFilterCombo.ItemsSource = years;
 
-            // Months
+            // Months (most recent on top)
+            var monthsList = _tasks.Select(t => t.Month)
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .Append(currentMonthTarget)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(ParseMonthSortKey)
+                .ThenByDescending(m => m)
+                .ToList();
             var months = new List<string> { "All Months" };
-            months.AddRange(_tasks.Select(t => t.Month).Where(m => !string.IsNullOrEmpty(m)).Distinct());
-
-            if (!months.Any(m => m.Equals(currentMonthTarget, StringComparison.OrdinalIgnoreCase)))
-            {
-                months.Insert(1, currentMonthTarget);
-            }
+            months.AddRange(monthsList);
             MonthFilterCombo.ItemsSource = months;
 
             // Categories
